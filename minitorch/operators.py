@@ -63,9 +63,10 @@ def sigmoid(x: float) -> float:
     for stability.
     """
     if x >= 0:
-        return (1.0) / (1.0 + (math.e) ** -x)
+        return (1.0) / (1.0 + math.exp(-x))
     else:
-        return ((math.e) ** x) / (1.0 + (math.e) ** -x)
+        e_x = math.exp(x)
+        return e_x / (1.0 + e_x)
 
 
 def relu(x: float) -> float:
