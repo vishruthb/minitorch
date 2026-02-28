@@ -109,7 +109,7 @@ def test_sigmoid(a: float) -> None:
     * It is  strictly increasing.
     """
     assert 0.0 <= sigmoid(a) <= 1.0
-    assert sigmoid(-a) == pytest.approx(1.0 - sigmoid(a))
+    assert_close(sigmoid(-a), 1.0 - sigmoid(a))
     assert sigmoid(0.0) == 0.5
     assert sigmoid(a) <= sigmoid(a + 1.0)
 
@@ -139,7 +139,7 @@ def test_distribute(a: float, b: float, c: float) -> None:
     Write a test that ensures that your operators distribute, i.e.
     :math:`z \times (x + y) = z \times x + z \times y`
     """
-    assert pytest.approx(mul(a, add(b, c))) == pytest.approx(add(mul(a, b), mul(a, c)))
+    assert_close(mul(a, add(b, c)), add(mul(a, b), mul(a, c)))
 
 
 @pytest.mark.task0_2
