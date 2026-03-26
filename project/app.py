@@ -1,4 +1,12 @@
+import sys
 from argparse import ArgumentParser
+from pathlib import Path
+
+# Streamlit executes this file as a script, so add the repo root explicitly
+# to make sibling package imports like `minitorch` resolvable.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
 from interface.streamlit_utils import get_img_tag
