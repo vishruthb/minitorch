@@ -1,5 +1,6 @@
+from collections import defaultdict
 from dataclasses import dataclass
-from typing import Any, Iterable, List, Tuple
+from typing import Any, Iterable, Tuple
 
 from typing_extensions import Protocol
 
@@ -63,8 +64,22 @@ def topological_sort(variable: Variable) -> Iterable[Variable]:
     Returns:
         Non-constant Variables in topological order starting from the right.
     """
-    # TODO: Implement for Task 1.4.
-    raise NotImplementedError("Need to implement for Task 1.4")
+    vis = set()
+    order = []
+
+    def dfs(node):
+        if node.unique_id in vis or node.is_constant():
+            return
+        vis.add(node.unique_id)
+
+        for par in node.parents:
+            dfs(par)
+
+        order.append(node)
+
+    dfs(variable)
+
+    return order[::-1]
 
 
 def backpropagate(variable: Variable, deriv: Any) -> None:
@@ -78,8 +93,19 @@ def backpropagate(variable: Variable, deriv: Any) -> None:
 
     No return. Should write to its results to the derivative values of each leaf through `accumulate_derivative`.
     """
-    # TODO: Implement for Task 1.4.
-    raise NotImplementedError("Need to implement for Task 1.4")
+    uid_to_dv = defaultdict(int)
+
+    order = topological_sort(variable)
+
+    uid_to_dv[variable.unique_id] += deriv
+
+    for node in order:
+        dv = uid_to_dv[node.unique_id]
+        if node.is_leaf():
+            node.accumulate_derivative(dv)
+        else:
+            for par, d in node.chain_rule(dv):
+                uid_to_dv[par.unique_id] += d
 
 
 @dataclass

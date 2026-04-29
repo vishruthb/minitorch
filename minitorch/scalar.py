@@ -164,6 +164,9 @@ class Scalar:
         assert h.ctx is not None
 
         derivatives = h.last_fn.backward(h.ctx, d_output)
+        if not isinstance(derivatives, (tuple, list)):
+            derivatives = (derivatives,)
+
         for v, dv in zip(h.inputs, derivatives):
             if not v.is_constant():
                 yield (v, dv)
