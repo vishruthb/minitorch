@@ -124,7 +124,7 @@ class Scalar:
     def exp(self) -> Scalar:
         return Exp.apply(self)
 
-    def sigmoid(self) -> Scalar:
+    def sigmoid(self) -> fScalar:
         return Sigmoid.apply(self)
 
     def relu(self) -> Scalar:
@@ -163,8 +163,10 @@ class Scalar:
         assert h.last_fn is not None
         assert h.ctx is not None
 
-        # TODO: Implement for Task 1.3.
-        raise NotImplementedError("Need to implement for Task 1.3")
+        derivatives = h.last_fn.backward(h.ctx, d_output)
+        for v, dv in zip(h.inputs, derivatives):
+            if not v.is_constant():
+                yield (v, dv)
 
     def backward(self, d_output: Optional[float] = None) -> None:
         """
