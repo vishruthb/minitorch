@@ -118,7 +118,16 @@ def test_shape_broadcast() -> None:
 
     c = minitorch.shape_broadcast((2, 5), (5,))
     assert c == (2, 5)
-
+    
+@pytest.mark.task2_2
+def test_broadcast_index() -> None:
+    big_shape = (5, 2, 3)
+    shape = (1, 3)
+    big_index = (3, 0, 2)
+    out_index = [0] * len(shape)
+    
+    minitorch.broadcast_index(big_index, big_shape, shape, out_index)
+    assert out_index == [0, 2]
 
 @given(tensor_data())
 def test_string(tensor_data: TensorData) -> None:
