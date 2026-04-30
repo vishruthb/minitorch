@@ -86,8 +86,11 @@ def broadcast_index(
         None
     """
     for i in range(len(shape)):
+        # account for extra dims in big_shape
         offset = len(big_shape) - len(shape)
-        out_index[i] = 0 if shape[i] == 0 else big_index[i + offset]
+        
+        # update output index of smaller tensor
+        out_index[i] = 0 if shape[i] == 1 else big_index[i + offset]
 
 
 def shape_broadcast(shape1: UserShape, shape2: UserShape) -> UserShape:
@@ -104,14 +107,16 @@ def shape_broadcast(shape1: UserShape, shape2: UserShape) -> UserShape:
     Raises:
         IndexingError : if cannot broadcast
     """
+    # pad the smaller shape with 1s
     if len(shape1) > len(shape2):
         shape2 = (1,) * (len(shape1) - len(shape2)) + shape2
     elif len(shape2) > len(shape1):
         shape1 = (1,) * (len(shape2) - len(shape1)) + shape1
 
+    # build the output user index
     out = []
     for s1, s2 in zip(shape1, shape2):
-        if s1 != s2 and (s1 != 1 and s2 != 1):
+        if s1 != s2 and (s1 != 1 and s2 != 1): # mistmatch -> not broadcastable
             raise IndexingError(f"Cannot broadcast with {shape1} and {shape2}")
         out.append(max(s1, s2))
         
