@@ -1,3 +1,3 @@
 # minitorch
 
-a self-contained toy implementation of pytorch in pure python.
+A self-contained toy implementation of PyTorch in pure Python.
