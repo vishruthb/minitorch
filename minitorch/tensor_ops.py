@@ -267,11 +267,15 @@ def tensor_map(
         in_index = np.zeros(len(in_shape), dtype=np.int32)
 
         for ordinal in range(len(out)):
-            to_index(ordinal, out_shape, out_index) # turn ordinal/ounter into actual coordinates
-            broadcast_index(out_index, out_shape, in_shape, in_index) # translate output coords into matching input coords
-            out_pos = index_to_position(out_index, out_strides) # out flat offset
-            in_pos = index_to_position(in_index, in_strides) # in flat offset
-            out[out_pos] = fn(in_storage[in_pos]) # apply fn
+            to_index(
+                ordinal, out_shape, out_index
+            )  # turn ordinal/ounter into actual coordinates
+            broadcast_index(
+                out_index, out_shape, in_shape, in_index
+            )  # translate output coords into matching input coords
+            out_pos = index_to_position(out_index, out_strides)  # out flat offset
+            in_pos = index_to_position(in_index, in_strides)  # in flat offset
+            out[out_pos] = fn(in_storage[in_pos])  # apply fn
 
     return _map
 

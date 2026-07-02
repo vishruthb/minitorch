@@ -121,7 +121,7 @@ class Sigmoid(Function):
     def backward(ctx: Context, grad_output: Tensor) -> Tensor:
         (t1, sig) = ctx.saved_values
         return sig * (-sig + 1.0) * grad_output
-    
+
 
 class ReLU(Function):
     @staticmethod
@@ -133,7 +133,7 @@ class ReLU(Function):
     def backward(ctx: Context, grad_output: Tensor) -> Tensor:
         (t1,) = ctx.saved_values
         return grad_output.f.relu_back_zip(t1, grad_output)
-    
+
 
 class Log(Function):
     @staticmethod
@@ -157,7 +157,7 @@ class Exp(Function):
     @staticmethod
     def backward(ctx: Context, grad_output: Tensor) -> Tensor:
         (t1, exp) = ctx.saved_values
-        return grad_output.f.mul_zip(exp, grad_output) 
+        return grad_output.f.mul_zip(exp, grad_output)
 
 
 class Sum(Function):
@@ -222,6 +222,7 @@ class Permute(Function):
         for i, o in enumerate(order_list):
             inv[o] = i
         return grad_output._new(grad_output._tensor.permute(*inv)), 0.0
+
 
 class View(Function):
     @staticmethod

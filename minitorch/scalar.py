@@ -124,7 +124,7 @@ class Scalar:
     def exp(self) -> Scalar:
         return Exp.apply(self)
 
-    def sigmoid(self) -> fScalar:
+    def sigmoid(self) -> Scalar:
         return Sigmoid.apply(self)
 
     def relu(self) -> Scalar:

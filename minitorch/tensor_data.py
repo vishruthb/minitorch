@@ -64,7 +64,7 @@ def to_index(ordinal: int, shape: Shape, out_index: OutIndex) -> None:
         out_index[i - 1] = ordinal % sh
         ordinal //= sh
         i -= 1
-        
+
 
 def broadcast_index(
     big_index: Index, big_shape: Shape, shape: Shape, out_index: OutIndex
@@ -88,7 +88,7 @@ def broadcast_index(
     for i in range(len(shape)):
         # account for extra dims in big_shape
         offset = len(big_shape) - len(shape)
-        
+
         # update output index of smaller tensor
         out_index[i] = 0 if shape[i] == 1 else big_index[i + offset]
 
@@ -116,11 +116,12 @@ def shape_broadcast(shape1: UserShape, shape2: UserShape) -> UserShape:
     # build the output user index
     out = []
     for s1, s2 in zip(shape1, shape2):
-        if s1 != s2 and (s1 != 1 and s2 != 1): # mistmatch -> not broadcastable
+        if s1 != s2 and (s1 != 1 and s2 != 1):  # mistmatch -> not broadcastable
             raise IndexingError(f"Cannot broadcast with {shape1} and {shape2}")
         out.append(max(s1, s2))
-        
+
     return tuple(out)
+
 
 def strides_from_shape(shape: UserShape) -> UserStrides:
     layout = [1]
@@ -243,7 +244,7 @@ class TensorData:
         assert list(sorted(order)) == list(range(len(self.shape))), (
             f"Must give a position to each dimension. Shape: {self.shape} Order: {order}"
         )
-        
+
         return TensorData(
             self._storage,
             tuple(self._shape[i] for i in order),
