@@ -3,6 +3,8 @@ Be sure you have minitorch installed in you Virtual Env.
 >>> pip install -Ue .
 """
 
+import time
+
 import minitorch
 
 
@@ -94,9 +96,34 @@ class TensorTrain:
                 log_fn(epoch, total_loss, correct, losses)
 
 
+def train_dataset(name, points, hidden_layers, learning_rate, max_epochs):
+    data = minitorch.datasets[name](points)
+    start = time.time()
+
+    def log_fn(epoch, total_loss, correct, losses):
+        time_per_epoch = (time.time() - start) / epoch
+        print(
+            "Epoch",
+            epoch,
+            "loss",
+            total_loss,
+            "correct",
+            correct,
+            "time/epoch (secs)",
+            time_per_epoch,
+        )
+
+    TensorTrain(hidden_layers).train(data, learning_rate, max_epochs, log_fn)
+
+
 if __name__ == "__main__":
     PTS = 50
     HIDDEN = 2
     RATE = 0.5
-    data = minitorch.datasets["Simple"](PTS)
-    TensorTrain(HIDDEN).train(data, RATE)
+    EPOCHS = 500
+
+    for dataset_name in minitorch.datasets:
+        print("\n" + "=" * 40)
+        print("Training", dataset_name)
+        print("=" * 40)
+        train_dataset(dataset_name, PTS, HIDDEN, RATE, EPOCHS)
