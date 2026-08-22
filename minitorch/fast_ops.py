@@ -159,8 +159,26 @@ def tensor_map(
         in_shape: Shape,
         in_strides: Strides,
     ) -> None:
-        # TODO: Implement for Task 3.1.
-        raise NotImplementedError("Need to implement for Task 3.1")
+        if np.array_equal(out_strides, in_strides) and np.array_equal(out_shape, in_shape):
+            for i in prange(len(out)):
+                out[i] = fn(in_storage[i])
+            return
+
+        for ordinal in prange(len(out)):
+            # we allocate index arrays inside the loop to ensure a compile-time size
+            # and no races.
+            out_index = np.zeros(len(out_shape), dtype=np.int32)
+            in_index = np.zeros(len(in_shape), dtype=np.int32)
+            
+            to_index(
+                ordinal, out_shape, out_index
+            )  # turn ordinal/counter into actual coordinates
+            broadcast_index(
+                out_index, out_shape, in_shape, in_index
+            )  # translate output coords into matching input coords
+            out_pos = index_to_position(out_index, out_strides)  # out flat offset
+            in_pos = index_to_position(in_index, in_strides)  # in flat offset
+            out[out_pos] = fn(in_storage[in_pos])  # apply fn
 
     return njit(parallel=True)(_map)  # type: ignore
 

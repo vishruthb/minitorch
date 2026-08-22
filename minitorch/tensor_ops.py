@@ -269,7 +269,7 @@ def tensor_map(
         for ordinal in range(len(out)):
             to_index(
                 ordinal, out_shape, out_index
-            )  # turn ordinal/ounter into actual coordinates
+            )  # turn ordinal/counter into actual coordinates
             broadcast_index(
                 out_index, out_shape, in_shape, in_index
             )  # translate output coords into matching input coords
