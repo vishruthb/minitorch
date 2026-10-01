@@ -340,8 +340,23 @@ def _tensor_matrix_multiply(
     a_batch_stride = a_strides[0] if a_shape[0] > 1 else 0
     b_batch_stride = b_strides[0] if b_shape[0] > 1 else 0
 
-    # TODO: Implement for Task 3.2.
-    raise NotImplementedError("Need to implement for Task 3.2")
+    for ordinal in prange(len(out)):
+        batch = ordinal // (out_shape[-2] * out_shape[-1])
+        within_batch = ordinal % (out_shape[-2] * out_shape[-1])
 
+        row = within_batch // out_shape[-1]
+        col = within_batch % out_shape[-1]
+
+        out_pos = batch * out_strides[0] + row * out_strides[-2] + col * out_strides[-1]
+
+        a_pos = batch * a_batch_stride + row * a_strides[-2]
+        b_pos = batch * b_batch_stride + col * b_strides[-1]
+
+        acc = 0.0
+        for k in range(a_shape[-1]):
+            acc += a_storage[a_pos] * b_storage[b_pos]
+            a_pos += a_strides[-1]
+            b_pos += b_strides[-2]
+        out[out_pos] = acc
 
 tensor_matrix_multiply = njit(parallel=True, fastmath=True)(_tensor_matrix_multiply)
