@@ -208,7 +208,7 @@ def _tensor_conv2d(
         weight_strides (Strides): strides for `input` tensor.
         reverse (bool): anchor weight at top-left or bottom-right
     """
-    batch_, out_channels, _, _ = out_shape
+    batch_, out_channels, out_height, out_width = out_shape
     batch, in_channels, height, width = input_shape
     out_channels_, in_channels_, kh, kw = weight_shape
 
@@ -224,8 +224,30 @@ def _tensor_conv2d(
     s10, s11, s12, s13 = s1[0], s1[1], s1[2], s1[3]
     s20, s21, s22, s23 = s2[0], s2[1], s2[2], s2[3]
 
-    # TODO: Implement for Task 4.2.
-    raise NotImplementedError("Need to implement for Task 4.2")
+    for ordinal in prange(out_size):
+        x = ordinal % out_width
+        y = (ordinal // out_width) % out_height
+        oc = (ordinal // (out_width * out_height)) % out_channels
+        b = ordinal // (out_width * out_height * out_channels)
+
+        tot = 0.0
+        for ic in range(in_channels):
+            for ky in range(kh):
+                for kx in range(kw):
+                    iy = y - ky if reverse else y + ky
+                    ix = x - kx if reverse else x + kx
+
+                    if 0 <= ix < width and 0 <= iy < height:
+                        input_pos = b * s1[0] + ic * s1[1] + iy * s1[2] + ix * s1[3]
+                        weight_pos = oc * s2[0] + ic * s2[1] + ky * s2[2] + kx * s2[3]
+                        tot += input[input_pos] * weight[weight_pos]
+        out_pos = (
+            b * out_strides[0]
+            + oc * out_strides[1]
+            + y * out_strides[2]
+            + x * out_strides[3]
+        )
+        out[out_pos] = tot
 
 
 tensor_conv2d = njit(parallel=True, fastmath=True)(_tensor_conv2d)
