@@ -1,13 +1,10 @@
 from typing import Tuple
 
-import numpy as np
 from numba import njit, prange
 
 from .autodiff import Context
 from .tensor import Tensor
 from .tensor_data import (
-    MAX_DIMS,
-    Index,
     Shape,
     Strides,
     broadcast_index,
@@ -77,11 +74,32 @@ def _tensor_conv1d(
         and in_channels == in_channels_
         and out_channels == out_channels_
     )
-    s1 = input_strides
-    s2 = weight_strides
 
-    # TODO: Implement for Task 4.1.
-    raise NotImplementedError("Need to implement for Task 4.1")
+    for ordinal in prange(out_size):
+        x = ordinal % out_width
+        oc = (ordinal // out_width) % out_channels
+        b = ordinal // (out_width * out_channels)
+
+        tot = 0.0
+        for ic in range(in_channels):
+            for k in range(kw):
+                ix = x - k if reverse else x + k
+
+                if 0 <= ix < width:
+                    input_pos = (
+                        b * input_strides[0]
+                        + ic * input_strides[1]
+                        + ix * input_strides[2]
+                    )
+                    weight_pos = (
+                        oc * weight_strides[0]
+                        + ic * weight_strides[1]
+                        + k * weight_strides[2]
+                    )
+                    tot += input[input_pos] * weight[weight_pos]
+
+        out_pos = b * out_strides[0] + oc * out_strides[1] + x * out_strides[2]
+        out[out_pos] = tot
 
 
 tensor_conv1d = njit(parallel=True)(_tensor_conv1d)
