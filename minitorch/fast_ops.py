@@ -359,4 +359,5 @@ def _tensor_matrix_multiply(
             b_pos += b_strides[-2]
         out[out_pos] = acc
 
+
 tensor_matrix_multiply = njit(parallel=True, fastmath=True)(_tensor_matrix_multiply)
